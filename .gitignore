@@ -30,3 +30,9 @@ CLAUDE.local.md
 
 # Newton/IsaacLab viewer window state; churns on every run
 imgui.ini
+
+# Evaluation output written next to pretrained checkpoints
+data/pretrained_models/**/results/
+data/pretrained_models/**/failed_motions/
+# Local ONNX export (39 MB), not shared
+data/pretrained_models/motion_tracker/soma_bones_fsq_amp_muon/compiled_models/
