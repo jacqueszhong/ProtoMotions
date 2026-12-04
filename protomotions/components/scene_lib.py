@@ -130,6 +130,9 @@ class ObjectOptions:
     static_friction: float = None
     dynamic_friction: float = None
     restitution: float = None
+    # Cap on the velocity PhysX may use to push this body out of penetration
+    # (IsaacLab backend). None keeps the simulator default (effectively unbounded).
+    max_depenetration_velocity: float = None
     texture_path: str = None  # Path to texture file
     color: Optional[Tuple[float, float, float]] = None  # RGB color (0-1)
 

@@ -243,6 +243,9 @@ class IsaacLabSimulator(Simulator):
                 # Common properties based on object options
                 rigid_props = sim_utils.RigidBodyPropertiesCfg(
                     kinematic_enabled=object_options.fix_base_link,
+                    max_depenetration_velocity=getattr(
+                        object_options, "max_depenetration_velocity", None
+                    ),
                 )
                 collision_props = sim_utils.CollisionPropertiesCfg(
                     contact_offset=0.002,

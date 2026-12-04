@@ -551,6 +551,54 @@ class SceneSurfaceContext:
         self.object_valid_mask = object_valid_mask
 
 
+class ManipulationContext:
+    """View for whole-body object manipulation (MimicManipulator / MaskedManipulator).
+
+    Populated by ``protomotions.envs.control.manipulation_control``. ``H`` is the
+    number of tracked hand bodies, ``S`` the number of dense future steps
+    (matching the mimic future steps) and ``K`` the number of sparse (masked)
+    future targets.
+
+    All fields are FieldPath descriptors for dual class/instance access.
+    """
+
+    # Simulated manipulated-object state [N, 3] / [N, 4] (w-last)
+    obj_pos: Tensor = FieldPath()
+    obj_rot: Tensor = FieldPath()
+    obj_vel: Tensor = FieldPath()
+    obj_ang_vel: Tensor = FieldPath()
+    # Reference object pose at current time and at dense future steps
+    ref_obj_pos: Tensor = FieldPath()
+    ref_obj_rot: Tensor = FieldPath()
+    future_obj_pos: Tensor = FieldPath()  # [N, S, 3]
+    future_obj_rot: Tensor = FieldPath()  # [N, S, 4]
+    # Reference hand-object contact labels and contact phases
+    ref_contacts: Tensor = FieldPath()  # [N, H]
+    future_contacts: Tensor = FieldPath()  # [N, S, H]
+    phase_approach: Tensor = FieldPath()  # [N, H]
+    phase_contact: Tensor = FieldPath()  # [N, H]
+    phase_release: Tensor = FieldPath()  # [N, H]
+    # Hand-object geometry (closest object surface point per hand body)
+    hand_pos: Tensor = FieldPath()  # [N, H, 3]
+    sim_closest_pts: Tensor = FieldPath()  # [N, H, 3]
+    sim_closest_normals: Tensor = FieldPath()  # [N, H, 3]
+    sim_surface_dist: Tensor = FieldPath()  # [N, H]
+    ref_hand_pos: Tensor = FieldPath()  # [N, H, 3]
+    ref_closest_normals: Tensor = FieldPath()  # [N, H, 3]
+    ref_surface_dist: Tensor = FieldPath()  # [N, H]
+    hand_contact_forces: Tensor = FieldPath()  # [N, H]
+    # Object shape descriptor (Basis Point Set, object-local) [N, B]
+    obj_bps: Tensor = FieldPath()
+    # Sparse object goals for MaskedManipulator
+    target_obj_pos: Tensor = FieldPath()  # [N, K, 3]
+    target_obj_rot: Tensor = FieldPath()  # [N, K, 4]
+    target_obj_masks: Tensor = FieldPath()  # [N, K, 2] (translation, rotation)
+
+    def __init__(self, **fields: Tensor):
+        for name, value in fields.items():
+            setattr(self, name, value)
+
+
 # =============================================================================
 # Main Context Class
 # =============================================================================
@@ -637,6 +685,7 @@ class EnvContext:
     steering: Optional[SteeringContext] = NestedField(SteeringContext)
     path: Optional[PathContext] = NestedField(PathContext)
     target: Optional[TargetContext] = NestedField(TargetContext)
+    manip: Optional[ManipulationContext] = NestedField(ManipulationContext)
 
     def __init__(
         self,
@@ -670,6 +719,7 @@ class EnvContext:
         steering: Optional[SteeringContext] = None,
         path: Optional[PathContext] = None,
         target: Optional[TargetContext] = None,
+        manip: Optional[ManipulationContext] = None,
     ):
         """Initialize EnvContext with all state views.
 
@@ -745,6 +795,7 @@ class EnvContext:
         self.steering = steering
         self.path = path
         self.target = target
+        self.manip = manip
 
 
 # =============================================================================
@@ -761,5 +812,6 @@ __all__ = [
     "TargetContext",
     "TerrainContext",
     "SceneSurfaceContext",
+    "ManipulationContext",
     "EnvContext",
 ]
